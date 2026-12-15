@@ -163431,6 +163431,8 @@ export const OPENAPI_CONTRACT = Object.freeze({
         data: {
           title: "Data",
           type: "object",
+          "x-json-value": true,
+          description: "Any valid JSON value.",
         },
       },
     },

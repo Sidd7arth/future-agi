@@ -31446,7 +31446,10 @@ export interface HarnessJobEventApi {
   emitted_at: string;
 }
 
-export type HarnessStageOutputApiData = { [key: string]: unknown };
+/**
+ * Any valid JSON value.
+ */
+export type HarnessStageOutputApiData = JsonValueApi;
 
 export interface HarnessStageOutputApi {
   id: string;

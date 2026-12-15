@@ -12,6 +12,7 @@ from simulate.serializers.harness_job import (
     HarnessJobCreateSerializer,
     HarnessJobInfoSerializer,
     HarnessPreflightSerializer,
+    HarnessStageOutputSerializer,
 )
 from simulate.serializers.harness_release import HarnessReleaseAgentRequestSerializer
 from simulate.services.harness_releases import adaptation_payload
@@ -282,6 +283,25 @@ def test_release_adaptation_reuses_write_only_hosted_credentials():
     assert job.pop("credential_values") == {"VAPI_API_KEY": credential}
     assert "VAPI_API_KEY" in job["agent"]["secret_refs"]
     assert credential not in json.dumps(job)
+
+
+@pytest.mark.parametrize("value", [[1, {"nested": None}], "text", 7, False, None])
+def test_stage_output_preserves_non_object_json_in_responses(value):
+    output = {
+        "id": uuid4(),
+        "title": "Example",
+        "summary": "",
+        "kind": "example",
+        "data": value,
+    }
+    assert HarnessStageOutputSerializer(output).data["data"] == value
+
+
+def test_stage_output_contract_describes_arbitrary_json():
+    definition = _swagger_definitions()["HarnessStageOutput"]
+
+    assert "data" in definition["required"]
+    assert definition["properties"]["data"]["x-json-value"] is True
 
 
 def test_build_resume_and_status_schemas_are_typed_in_generated_contract():

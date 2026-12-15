@@ -1084,6 +1084,7 @@ export type SpanAttributeTopValueApiValue = JsonValueApi;`,
       "EvalRollupEvalApiChoicesMap",
       "EvalRollupEvalApiAggregate",
       "EvidenceLabelApiValue",
+      "HarnessStageOutputApiData",
       "ModelListEntryApiBestFor",
       "ModelListEntryApiUseCase",
       "ModelListEntryApiCutoff",
@@ -2256,6 +2257,21 @@ const jsonValueSchema: zod.ZodType<JsonValue> =
       "$1jsonValueSchema.describe('Any valid JSON value.'),",
       "DashboardFilterValueOption zod value → recursive JSON value",
     );
+
+    // Harness stage outputs are supplied as arbitrary JSON values.
+    for (const responseName of [
+      "SimulateApiHarnessJobsListResponseItem",
+      "SimulateApiHarnessJobsReadResponse",
+      "SimulateApiHarnessJobsCancelResponse",
+    ]) {
+      zod = assertReplaceRegexInNamedBlock(
+        zod,
+        `export const ${responseName} = zod.object({`,
+        /("stage_outputs": zod\.array\(zod\.object\(\{[\s\S]*?"data": )(?:zod\.looseObject\(\{\s*\}\)|zod\.object\(\{\s*\}\)\.passthrough\(\))(?=\.describe\('Any valid JSON value\.'\))/,
+        "$1jsonValueSchema",
+        `${responseName} stage output data → recursive JSON value`,
+      );
+    }
 
     // Both detail endpoints expose the same typed rollup. Scope scalar
     // rewrites to that property so provider-level fields keep their own rules.

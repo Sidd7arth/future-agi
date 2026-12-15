@@ -12,6 +12,9 @@ import {
   SimulateApiHarnessEnvironmentsVersionsMoveDefaultResponse,
   SimulateApiHarnessEnvironmentsVersionsResponse,
   SimulateApiHarnessEnvironmentsVersionsVersionDiffResponse,
+  SimulateApiHarnessJobsCancelResponse,
+  SimulateApiHarnessJobsListResponseItem,
+  SimulateApiHarnessJobsReadResponse,
   SimulateV3CallExecutionDetailResponse,
   SimulateV3TestExecutionCallsResponse,
 } from "src/generated/api-contracts/api.zod";
@@ -38,6 +41,25 @@ describe.each([
     expect(
       schema.safeParse([{ name: "Verify the caller's PIN", passed }]).success,
     ).toBe(false);
+  });
+});
+
+describe.each([
+  ["list", SimulateApiHarnessJobsListResponseItem],
+  ["detail", SimulateApiHarnessJobsReadResponse],
+  ["cancel", SimulateApiHarnessJobsCancelResponse],
+])("generated harness job %s stage outputs", (_name, response) => {
+  const field = response.shape.stage_outputs.element.shape.data;
+
+  it.each([[[1, { nested: null }]], ["text"], [7], [false], [null]])(
+    "preserves JSON data %j",
+    (value) => {
+      expect(field.parse(value)).toEqual(value);
+    },
+  );
+
+  it("does not accept a missing data value", () => {
+    expect(field.safeParse(undefined).success).toBe(false);
   });
 });
 
